@@ -224,3 +224,7 @@ serviceAccountKey.json
 node_modules/
 
 package-lock.json
+
+billeteras-mcp/
+graphify-out/
+.DS_Store
