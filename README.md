@@ -41,7 +41,7 @@ source venv/bin/activate    # macOS / Linux
 ### 2. Instalar dependencias
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt | python -m pip install -r requirements.txt
 ```
 
 ### 3. Colocar el serviceAccountKey.json
@@ -64,7 +64,7 @@ cp .env.example .env
 ## Correr el servidor local
 
 ```bash
-uvicorn main:app --reload --port 8000
+uvicorn main:app --reload --port 8000 | python -m uvicorn main:app --reload --port 8000
 ```
 
 El servidor quedará en http://localhost:8000 y Swagger en http://localhost:8000/docs.
