@@ -8,7 +8,7 @@
 
 import cors, { type CorsOptions } from 'cors';
 import express, { type Application } from 'express';
-import { getCorsOrigins } from './credit-cards/config/env';
+import { env, getCorsOrigins } from './credit-cards/config/env';
 import { creditCardRouter } from './credit-cards/credit-card/routes';
 import { errorHandler, notFoundHandler } from './credit-cards/middleware/error-handler';
 import { workersRouter } from './workers/endpoints/workers-routes';
@@ -16,17 +16,19 @@ import { workersRouter } from './workers/endpoints/workers-routes';
 export function createApp(): Application {
   const app = express();
 
-  // CORS explícito: solo los orígenes configurados. Si la lista está vacía,
-  // no se habilita CORS (comportamiento restrictivo por defecto).
+  // CORS explícito: solo los orígenes configurados en CORS_ORIGINS.
+  // En desarrollo, si la lista está vacía, se permite cualquier puerto de
+  // localhost/127.0.0.1 (Flutter web usa un puerto aleatorio). En producción,
+  // una lista vacía mantiene CORS deshabilitado.
   const origins = getCorsOrigins();
+  const methods = ['GET', 'POST', 'PATCH', 'DELETE'];
   if (origins.length > 0) {
-    const corsOptions: CorsOptions = {
-      origin: origins,
-      methods: ['GET', 'POST', 'PATCH', 'DELETE'],
-    };
+    const corsOptions: CorsOptions = { origin: origins, methods };
     app.use(cors(corsOptions));
+  } else if (env.NODE_ENV === 'development') {
+    const localhostOrigin = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+    app.use(cors({ origin: localhostOrigin, methods }));
   }
-
   // Límite razonable para el tamaño del cuerpo (previene payloads enormes)
   app.use(express.json({ limit: '10kb' }));
 
